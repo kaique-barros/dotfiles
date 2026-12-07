@@ -40,9 +40,11 @@ Box {
     if (s.kind === "exam") return Qt.color("#f97066")
     if (s.kind === "holiday" || s.kind === "no_class") return Qt.color("#fdb022")
     if (s.flag) return Qt.color("#7a5af8")
-    return StudyAgent.courseColor(root.courseIdx(s.course))
+    return StudyAgent.courseColor(root.courseIdx(s.course, s.course_idx))
   }
-  function courseIdx(key) {
+  function courseIdx(key, own) {
+    if (own !== undefined && own !== null) return own            // blocos de recorrência já trazem o índice
+
     for (const c of StudyAgent.courses) if (c.key === key) return c.idx
     return -1
   }

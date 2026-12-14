@@ -64,6 +64,7 @@ cursor {
 workspace "spotify"
 
 spawn-at-startup "qs"
+spawn-at-startup "sh" "-c" "qs -d -p ~/rice/config/grayscale"
 spawn-at-startup "udiskie" "-2"
 spawn-at-startup "fcitx5" "-d"
 spawn-at-startup "sh" "-c" "~/.config/quickshell/tools/wallpaper.sh start"
@@ -109,6 +110,30 @@ layer-rule {
     place-within-backdrop true
 }
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+// ---- fundo do overview (Mod+Tab): wallpaper desfocado do Quickshell (components/overview) ----
+overview {
+    backdrop-color "#00000000"
+    workspace-shadow { off; }
+}
+layer-rule {
+    match namespace="^quickshell-overview-backdrop$"
+    place-within-backdrop true
+=======
+layer-rule {
+    match namespace="^grayscale$"
+    background-effect {
+        xray false
+        blur false
+        noise 0.0
+        saturation 0.0
+    }
+>>>>>>> 4396185 (add: grayscale filter options)
+}
+
+>>>>>>> de33c8c (add: grayscale filter)
 include optional=true "~/.local/state/quickshell/niri-theme.kdl"
 
 binds {
@@ -121,6 +146,7 @@ binds {
     Mod+Space { spawn "fcitx5-remote" "-t"; }
     Mod+R { spawn "sh" "-c" "~/.config/quickshell/toggle_dock.sh"; }
     Mod+T { spawn "qs" "ipc" "call" "theme" "toggle"; }
+    Mod+Shift+G { spawn-sh "qs kill -p ~/dotfiles/config/grayscale || qs -d -p ~/dotfiles/config/grayscale"; }
      // páginas da dock
 
     // ---- janelas ----

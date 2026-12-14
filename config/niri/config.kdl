@@ -110,18 +110,7 @@ layer-rule {
     place-within-backdrop true
 }
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-// ---- fundo do overview (Mod+Tab): wallpaper desfocado do Quickshell (components/overview) ----
-overview {
-    backdrop-color "#00000000"
-    workspace-shadow { off; }
-}
-layer-rule {
-    match namespace="^quickshell-overview-backdrop$"
-    place-within-backdrop true
-=======
+// ---- filtro de escala de cinza (layer do Quickshell) ----
 layer-rule {
     match namespace="^grayscale$"
     background-effect {
@@ -130,10 +119,8 @@ layer-rule {
         noise 0.0
         saturation 0.0
     }
->>>>>>> 4396185 (add: grayscale filter options)
 }
 
->>>>>>> de33c8c (add: grayscale filter)
 include optional=true "~/.local/state/quickshell/niri-theme.kdl"
 
 binds {

@@ -14,6 +14,7 @@ Box {
   property color lineColor: "#22ffffff"
   property color accentColor: "#12b76a"
   property real hourH: 34                        // altura de uma hora na linha do tempo
+  property real topPad: 12                       // recuo antes da primeira hora (o rótulo não fica colado no topo)
 
   readonly property string theDay: day !== "" ? day : StudyAgent.today
   readonly property var sessions: StudyAgent.sessionsOn(theDay)
@@ -24,9 +25,9 @@ Box {
     const p = String(hhmm).split(":")
     return p.length >= 2 ? parseInt(p[0]) * 60 + parseInt(p[1]) : 0
   }
-  // faixa de horas mostrada: 8h até 23h (rola), ampliada para cima se algo começar antes das 8h
+  // faixa de horas mostrada: 5h até 23h (rola), ampliada para cima se algo começar antes das 5h
   readonly property int firstHour: {
-    let m = 8
+    let m = 5
     for (const s of timed) m = Math.min(m, Math.floor(minutes(s.start) / 60))
     return Math.max(0, m)
   }
@@ -97,7 +98,7 @@ Box {
       width: parent.width
       height: parent.height - y
       contentWidth: width
-      contentHeight: (root.lastHour - root.firstHour) * root.hourH
+      contentHeight: root.topPad + (root.lastHour - root.firstHour) * root.hourH
       clip: true
       boundsBehavior: Flickable.StopAtBounds
 
@@ -106,7 +107,7 @@ Box {
         let target = root.firstHour * 60
         if (root.timed.length > 0) target = Math.min.apply(null, root.timed.map(s => root.minutes(s.start)))
         else if (root.theDay === StudyAgent.today) target = new Date().getHours() * 60
-        contentY = Math.max(0, Math.min(contentHeight - height, (target / 60 - root.firstHour - 0.3) * root.hourH))
+        contentY = Math.max(0, Math.min(contentHeight - height, root.topPad + (target / 60 - root.firstHour - 0.3) * root.hourH))
       }
       Component.onCompleted: focusStart()
       Connections { target: root; function onTheDayChanged() { flick.focusStart() } }
@@ -116,7 +117,7 @@ Box {
         model: root.lastHour - root.firstHour
         delegate: Item {
           required property int index
-          y: index * root.hourH
+          y: root.topPad + index * root.hourH
           width: flick.width
           height: root.hourH
           Rectangle { x: 34; width: parent.width - 34; height: 1; color: root.lineColor }
@@ -136,7 +137,7 @@ Box {
           readonly property real t0: root.minutes(modelData.start)
           readonly property real t1: Math.max(t0 + 30, root.minutes(modelData.end || modelData.start))
           x: 38
-          y: (t0 / 60 - root.firstHour) * root.hourH + 1
+          y: root.topPad + (t0 / 60 - root.firstHour) * root.hourH + 1
           width: flick.width - 40
           height: Math.max(18, (t1 - t0) / 60 * root.hourH - 2)
           radius: 6
@@ -160,7 +161,7 @@ Box {
         visible: root.theDay === StudyAgent.today
         x: 34; width: flick.width - 34; height: 1.5
         color: "#f97066"
-        y: ((nowTick.date.getHours() * 60 + nowTick.date.getMinutes()) / 60 - root.firstHour) * root.hourH
+        y: root.topPad + ((nowTick.date.getHours() * 60 + nowTick.date.getMinutes()) / 60 - root.firstHour) * root.hourH
         SystemClock { id: nowTick; precision: SystemClock.Minutes }
       }
     }

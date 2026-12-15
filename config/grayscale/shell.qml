@@ -15,7 +15,7 @@ ShellRoot {
 
         JsonAdapter {
             id: estado
-            property int intensidade: 50 // 0 a 100
+            property int intensidade: 10 // 0 a 100
         }
     }
 

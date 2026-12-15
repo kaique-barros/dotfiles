@@ -207,24 +207,24 @@ Item {
             MediaBox {
               col: 0
               row: 0
-              colSpan: 6                   // largura: quantas colunas ocupa
-              rowSpan: 6                   // altura: quantas linhas ocupa
+              colSpan: 3                   // largura: quantas colunas ocupa
+              rowSpan: 5                   // altura: quantas linhas ocupa
             }
 
             RandomImageBox {
-              col: 0
-              row: 6
+              col: 3
+              row: 2
               colSpan: 3
-              rowSpan: 5
+              rowSpan: 3
               directories: ["~/Downloads/cassie_pack/"]
               active: barDrawer.dockActive
             }
 
             SessionBox {
               col: 3
-              row: 6
+              row: 0
               colSpan: 3
-              rowSpan: 5
+              rowSpan: 2
               avatarFile: "icon.png"      // o arquivo que você colocar em assets/
             }
 
@@ -273,35 +273,35 @@ Item {
             columns: 6
             rows: 11
             spacing: 10
-            showGrid: false
+            showGrid: true
 
             boxColor: canva.itemFillColor
             boxRadius: 16
 
             ProgressCard {
-              col: 0; row: 0; colSpan: 6; rowSpan: 2
+              col: 0; row: 9; colSpan: 6; rowSpan: 2
               accentColor: canva.accentColor
             }
 
             ControlBox {
-              col: 0; row: 4; colSpan: 4; rowSpan: 2
+              col: 0; row: 4; colSpan: 3; rowSpan: 2
               accentColor: canva.accentColor
             }
 
             MonthCalendar {
               id: monthCalendar
-              col: 0; row: 2; colSpan: 3; rowSpan: 4
+              col: 0; row: 0; colSpan: 3; rowSpan: 4
               accentColor: canva.accentColor
             }
 
             DayPlanBox {
-              col: 3; row: 2; colSpan: 3; rowSpan: 4
+              col: 3; row: 0; colSpan: 3; rowSpan: 6
               day: monthCalendar.selectedDay
               accentColor: canva.accentColor
             }
 
             TaskListBox {
-              col: 0; row: 6; colSpan: 6; rowSpan: 5
+              col: 0; row: 6; colSpan: 6; rowSpan: 3
               accentColor: canva.accentColor
             }
           }

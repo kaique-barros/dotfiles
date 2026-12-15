@@ -143,15 +143,43 @@ Box {
           radius: 6
           color: Qt.rgba(root.tone(modelData).r, root.tone(modelData).g, root.tone(modelData).b, 0.3)
           Rectangle { width: 3; height: parent.height; radius: 2; color: root.tone(modelData) }
-          Text {
+          // título, status (recorrência) e horário/matéria; o que não cabe some em vez de cortar
+          Column {
+            id: blockText
             anchors.fill: parent
             anchors.leftMargin: 9
+            anchors.rightMargin: 4
             anchors.topMargin: 2
-            text: modelData.label + (height > 30 ? "\n" + modelData.start + (modelData.end ? " – " + modelData.end : "") : "")
-            font.pixelSize: 11
-            color: root.textColor
-            elide: Text.ElideRight
-            wrapMode: Text.NoWrap
+            clip: true
+            spacing: 0
+            readonly property bool roomy: parent.height >= 36
+            readonly property bool hasNote: (modelData.note || "") !== ""
+
+            Text {
+              width: parent.width
+              text: modelData.label + (blockText.hasNote && !blockText.roomy ? "  ↳ " + modelData.note : "")
+              font.pixelSize: 11
+              font.bold: true
+              color: root.textColor
+              elide: Text.ElideRight
+            }
+            Text {                                   // status ("continuar hiragana")
+              visible: blockText.hasNote && blockText.roomy
+              width: parent.width
+              text: "↳ " + modelData.note
+              font.pixelSize: 10
+              font.italic: true
+              color: root.accentColor
+              elide: Text.ElideRight
+            }
+            Text {                                   // horário · matéria
+              visible: blockText.roomy
+              width: parent.width
+              text: modelData.start + (modelData.end ? " – " + modelData.end : "") + (modelData.course && modelData.kind === "block" ? " · " + modelData.course : "")
+              font.pixelSize: 10
+              color: root.mutedColor
+              elide: Text.ElideRight
+            }
           }
         }
       }

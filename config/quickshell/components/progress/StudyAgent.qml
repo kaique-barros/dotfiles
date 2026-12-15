@@ -93,6 +93,7 @@ Singleton {
   function start(id)       { act(["task", "start", String(id)]) }
   function pause(id)       { act(["task", "pause", String(id)]) }
   function plan(id, day)   { act(["task", "plan", String(id), day]) }
+  function setNote(rid, text) { act(["recur", "note", String(rid), text]) }   // status da recorrência (vazio limpa)
 
   // ---------- comandos do widget de controle: avisam por notificação (recebido -> concluído/falhou) ----------
   // opts: { env: {VAR: valor}, summarize: function(texto) -> string }

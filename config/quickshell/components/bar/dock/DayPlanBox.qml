@@ -143,7 +143,11 @@ Box {
           radius: 6
           color: Qt.rgba(root.tone(modelData).r, root.tone(modelData).g, root.tone(modelData).b, 0.3)
           Rectangle { width: 3; height: parent.height; radius: 2; color: root.tone(modelData) }
-          // título, status (recorrência) e horário/matéria; o que não cabe some em vez de cortar
+          // título, status (recorrência) e horário/matéria; o que não cabe some em vez de cortar.
+          // Clique no bloco de uma recorrência para editar o status ("continuar hiragana"): Enter grava, Esc cancela.
+          property bool editing: false
+          readonly property bool isRecurring: modelData.recurrence !== undefined && modelData.recurrence !== null
+
           Column {
             id: blockText
             anchors.fill: parent
@@ -157,29 +161,48 @@ Box {
 
             Text {
               width: parent.width
-              text: modelData.label + (blockText.hasNote && !blockText.roomy ? "  ↳ " + modelData.note : "")
+              text: modelData.label + (blockText.hasNote && !blockText.roomy && !parent.parent.editing ? "  ↳ " + modelData.note : "")
               font.pixelSize: 11
               font.bold: true
               color: root.textColor
               elide: Text.ElideRight
             }
-            Text {                                   // status ("continuar hiragana")
-              visible: blockText.hasNote && blockText.roomy
+            Text {                                   // status (ou convite para definir)
+              visible: !parent.parent.editing && blockText.roomy && (blockText.hasNote || parent.parent.isRecurring)
               width: parent.width
-              text: "↳ " + modelData.note
+              text: blockText.hasNote ? "↳ " + modelData.note : "↳ definir status…"
               font.pixelSize: 10
               font.italic: true
-              color: root.accentColor
+              color: blockText.hasNote ? root.accentColor : root.mutedColor
               elide: Text.ElideRight
             }
+            TextInput {                              // edição do status
+              id: noteInput
+              visible: parent.parent.editing
+              width: parent.width
+              font.pixelSize: 10
+              font.italic: true
+              color: root.textColor
+              selectionColor: root.accentColor
+              clip: true
+              onAccepted: { StudyAgent.setNote(modelData.recurrence, text); parent.parent.editing = false }
+              Keys.onEscapePressed: parent.parent.editing = false
+              onActiveFocusChanged: if (!activeFocus) parent.parent.editing = false
+            }
             Text {                                   // horário · matéria
-              visible: blockText.roomy
+              visible: blockText.roomy && !parent.parent.editing
               width: parent.width
               text: modelData.start + (modelData.end ? " – " + modelData.end : "") + (modelData.course && modelData.kind === "block" ? " · " + modelData.course : "")
               font.pixelSize: 10
               color: root.mutedColor
               elide: Text.ElideRight
             }
+          }
+
+          MouseArea {
+            anchors.fill: parent
+            enabled: parent.isRecurring
+            onClicked: { parent.editing = true; noteInput.text = modelData.note || ""; noteInput.forceActiveFocus() }
           }
         }
       }

@@ -18,30 +18,24 @@ Item {
   property color accentColor: "#12b76a"
 
   property bool picking: false
-  property bool editing: false                    // editando o status da recorrência
 
   readonly property color tone: StudyAgent.courseColor(task.course_idx)
   readonly property bool canMove: actions && !done && (task.options || []).length > 0
 
   width: parent ? parent.width : 0
-  // status da recorrência ("continuar hiragana"): linha sob o título; na aba Hoje dá para editar com um clique
-  readonly property bool showNote: task.recurrence !== undefined && task.recurrence !== null
-                                   && ((task.note || "") !== "" || (actions && !done))
-  readonly property real noteH: showNote ? 15 : 0
-
-  height: 40 + noteH + (picking ? pickBox.height + 6 : 0)
+  height: 40 + (picking ? pickBox.height + 6 : 0)
 
   // ---------- fitas ----------
   Rectangle {                                    // fita da matéria
     x: 0; y: 2
-    width: 4; height: 36 + row.noteH; radius: 2
+    width: 4; height: 36; radius: 2
     color: row.tone
     opacity: row.done ? 0.4 : 1
   }
   Rectangle {                                    // segunda fita: tarefa com entrega marcada
     visible: row.task.delivery === true
     x: 7; y: 2
-    width: 4; height: 36 + row.noteH; radius: 2
+    width: 4; height: 36; radius: 2
     color: row.tone
     opacity: row.done ? 0.4 : 1
   }
@@ -63,40 +57,6 @@ Item {
       color: row.textColor
       opacity: row.done ? 0.5 : 1
       elide: Text.ElideRight
-    }
-    Item {
-      visible: row.showNote
-      width: parent.width
-      height: row.showNote ? 13 : 0
-
-      Text {
-        visible: !row.editing
-        width: parent.width
-        text: (row.task.note || "") !== "" ? "↳ " + row.task.note : "↳ definir status…"
-        font.pixelSize: 10
-        font.italic: true
-        color: (row.task.note || "") !== "" ? row.accentColor : row.mutedColor
-        opacity: row.done ? 0.5 : 1
-        elide: Text.ElideRight
-        MouseArea {
-          anchors.fill: parent
-          enabled: row.actions && !row.done
-          onClicked: { row.editing = true; noteInput.text = row.task.note || ""; noteInput.forceActiveFocus() }
-        }
-      }
-      TextInput {
-        id: noteInput
-        visible: row.editing
-        width: parent.width
-        font.pixelSize: 10
-        font.italic: true
-        color: row.textColor
-        selectionColor: row.accentColor
-        clip: true
-        onAccepted: { StudyAgent.setNote(row.task.recurrence, text); row.editing = false }
-        Keys.onEscapePressed: row.editing = false
-        onActiveFocusChanged: if (!activeFocus) row.editing = false
-      }
     }
     Text {
       width: parent.width
@@ -178,7 +138,7 @@ Item {
     id: pickBox
     visible: row.picking
     x: row.textX
-    y: 42 + row.noteH
+    y: 42
     width: row.width - row.textX
     spacing: 4
 

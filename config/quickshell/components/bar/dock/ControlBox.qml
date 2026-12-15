@@ -7,7 +7,10 @@ import "../../progress"
 // O resultado não aparece aqui (pouco espaço, alguns comandos demoram): vai por notificação,
 // uma quando o comando é recebido e outra quando termina.
 //
-// Nova tarefa: "Título @27/11 #CPP"  (@ = prazo: 27/11, +3, hoje, amanha, aaaa-mm-dd; # = matéria; ambos opcionais)
+// Nova tarefa:    "Título @27/11 #CPP"  (@ = prazo: 27/11, +3, hoje, amanha, aaaa-mm-dd; # = matéria; ambos opcionais)
+// Recorrente:     "Estudar japonês *diario 19:00-21:00 #IDIOMAS ~continuar hiragana"
+//                 * = repete (*diario, *seg,qua,sex, *3d = a cada 3 dias); hh:mm-hh:mm = bloco no cronograma;
+//                 # = matéria; ~ = status sob o título (tudo depois do ~). Recorrente não leva prazo (@).
 Box {
   id: root
 
@@ -21,19 +24,47 @@ Box {
   function addTask() {
     let text = input.text.trim()
     if (text === "") return
-    let due = "", course = "", bad = ""
+    let due = "", course = "", bad = "", note = ""
+    // "~status": tudo depois do til é o status (só vale em recorrente)
+    const tilde = text.indexOf("~")
+    if (tilde >= 0) { note = text.slice(tilde + 1).trim(); text = text.slice(0, tilde) }
+    // "*repete": *diario, *seg,qua,sex ou *3d (a cada 3 dias)
+    let rep = null
+    text = text.replace(/(^|\s)\*(\S*)/, (m, sp, v) => { rep = v.toLowerCase() || "diario"; return " " })
+    // "19:00-21:00": bloco na linha do tempo (recorrente)
+    let from = "", to = ""
+    const pad = (h) => (h.length < 5 ? "0" : "") + h
+    text = text.replace(/(^|\s)(\d{1,2}:\d{2})-(\d{1,2}:\d{2})(?=\s|$)/, (m, sp, a, b) => { from = pad(a); to = pad(b); return " " })
     text = text.replace(/(^|\s)@(\S+)/, (m, sp, v) => { due = StudyAgent.parseDue(v.toLowerCase()); if (due === "") bad = v; return " " })
     text = text.replace(/(^|\s)#(\S+)/, (m, sp, v) => { course = v.toUpperCase(); return " " })
     text = text.replace(/\s+/g, " ").trim()
-    if (bad !== "") { StudyAgent.notify("Nova tarefa ✗", "prazo inválido: @" + bad + " (use 27/11, +3, hoje, amanha ou aaaa-mm-dd)"); return }
-    if (text === "") { StudyAgent.notify("Nova tarefa ✗", "falta o título"); return }
-    const args = ["task", "add"]
-    if (due !== "") args.push("--due", due)
-    if (course !== "") args.push("--course", course)
-    args.push("--", text)
-    StudyAgent.job("Nova tarefa", args, {
-      summarize: (out) => "criada: " + text + (due !== "" ? " (prazo " + StudyAgent.shortDate(due) + ")" : "")
-    })
+    const label = rep !== null ? "Nova recorrente" : "Nova tarefa"
+    if (bad !== "") { StudyAgent.notify(label + " ✗", "prazo inválido: @" + bad + " (use 27/11, +3, hoje, amanha ou aaaa-mm-dd)"); return }
+    if (text === "") { StudyAgent.notify(label + " ✗", "falta o título"); return }
+
+    if (rep !== null) {
+      if (due !== "") { StudyAgent.notify(label + " ✗", "recorrente não tem prazo (@): ela vence no próprio dia"); return }
+      if ((from === "") !== (to === "")) { StudyAgent.notify(label + " ✗", "informe o horário completo, ex.: 19:00-21:00"); return }
+      const args = ["recur", "add"]
+      const every = /^(\d{1,3})d$/.exec(rep)
+      if (every) args.push("--every", every[1]); else args.push("--days", rep)
+      if (from !== "") args.push("--from", from, "--to", to)
+      if (course !== "") args.push("--course", course)
+      if (note !== "") args.push("--note", note)
+      args.push("--", text)
+      StudyAgent.job(label, args, {
+        summarize: (out) => out.trim().split("\n").pop().replace(/^recorrência #\d+: /, "criada: ")
+      })
+    } else {
+      if (note !== "" || from !== "") { StudyAgent.notify(label + " ✗", "status (~) e horário só valem em recorrente: use *diario, *seg,qua ou *3d"); return }
+      const args = ["task", "add"]
+      if (due !== "") args.push("--due", due)
+      if (course !== "") args.push("--course", course)
+      args.push("--", text)
+      StudyAgent.job(label, args, {
+        summarize: (out) => "criada: " + text + (due !== "" ? " (prazo " + StudyAgent.shortDate(due) + ")" : "")
+      })
+    }
     input.text = ""
     input.focus = false
   }
@@ -92,7 +123,7 @@ Box {
 
         Text {
           visible: input.text === "" && !input.activeFocus
-          text: "nova tarefa…  @27/11  #CPP"
+          text: "nova tarefa…  @prazo  #matéria  *repete  ~status"
           font.pixelSize: 12
           color: root.mutedColor
         }
